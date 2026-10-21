@@ -1,0 +1,6 @@
+.venv
+_pycache__
+./app/_pycache__/*
+.venv/Lib/site-packages/isympy.py
+__pycache__/*
+app/__pycache__/*
