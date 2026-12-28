@@ -2,6 +2,8 @@ import requests
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
 MODEL_NAME = "qwen2.5:1.5b"
+CONTEXT_WINDOW = 4096
+MAX_OUTPUT_TOKENS = 100
 
 
 def generate_response(prompt: str) -> str:
@@ -9,7 +11,10 @@ def generate_response(prompt: str) -> str:
         "model": MODEL_NAME,
         "prompt": prompt,
         "stream": False,
-        "options": {"num_predict": 100},
+        "options": {
+            "num_ctx": CONTEXT_WINDOW,
+            "num_predict": MAX_OUTPUT_TOKENS,
+        },
     }
 
     try:

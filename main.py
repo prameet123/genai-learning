@@ -4,7 +4,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from app.llm import generate_response, MODEL_NAME
 import time
-from app.memory import get_history, add_message
+from app.memory import get_history, save_conversation
 from app.llm import generate_chat_response
 
 app = FastAPI(title="GenAI Learning API")
@@ -73,16 +73,19 @@ async def ask(request: QuestionRequest):
 
 @app.post("/chat", response_model=AnswerResponse)
 async def chat(request: ChatRequest):
-    history = get_history(request.session_id)
+
+    history = await asyncio.to_thread(get_history, request.session_id)
 
     history.append({"role": "user", "content": request.question})
 
     try:
         answer = await asyncio.to_thread(generate_chat_response, history)
+
     except RuntimeError as e:
         raise HTTPException(status_code=503, detail=str(e)) from e
 
-    add_message(request.session_id, "user", request.question)
-    add_message(request.session_id, "assistant", answer)
+    await asyncio.to_thread(
+        save_conversation, request.session_id, request.question, answer
+    )
 
     return AnswerResponse(answer=answer, model=MODEL_NAME)

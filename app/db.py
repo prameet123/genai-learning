@@ -3,7 +3,7 @@ import psycopg
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql://raguser:local_dev_password@localhost:5433/ragdb",
+    "postgresql://postgres:123456789@localhost:5432/ragdb",
 )
 
 def get_connection():
