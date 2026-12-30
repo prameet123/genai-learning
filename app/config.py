@@ -1,0 +1,6 @@
+MODEL_NAME = "qwen2.5:1.5b"
+
+CONTEXT_WINDOW = 4096
+MAX_OUTPUT_TOKENS = 100
+SAFETY_BUFFER = 300
+OLLAMA_URL = "http://localhost:11434/api/generate"

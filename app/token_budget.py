@@ -1,27 +1,38 @@
 import tiktoken
 
+from app.config import (
+    CONTEXT_WINDOW,
+    MAX_OUTPUT_TOKENS,
+    SAFETY_BUFFER,
+)
+
 encoding = tiktoken.get_encoding("cl100k_base")
 
-CONTEXT_WINDOW = 8000
-MAX_OUTPUT_TOKENS = 2000
-SAFETY_BUFFER = 500
 
-def validate_token_budget(text: str):
-    input_tokens = len(encoding.encode(text))
+def count_tokens(text: str) -> int:
+    return len(encoding.encode(text))
 
-    max_input_tokens = (
+
+def calculate_document_budget(question: str, instructions: str) -> int:
+
+    question_tokens = count_tokens(question)
+    instruction_tokens = count_tokens(instructions)
+
+    available_tokens = (
         CONTEXT_WINDOW
         - MAX_OUTPUT_TOKENS
         - SAFETY_BUFFER
+        - question_tokens
+        - instruction_tokens
     )
 
-    return {
-        "input_tokens": input_tokens,
-        "max_input_tokens": max_input_tokens,
-        "is_valid": input_tokens <= max_input_tokens
-    }
+    return max(0, available_tokens)
 
 
-text = "What is the capital of India?"
+if __name__ == "__main__":
+    budget = calculate_document_budget(
+        question="How can I reset my password?",
+        instructions="Answer using only the provided context.",
+    )
 
-print(validate_token_budget(text))
+    print("Available document tokens:", budget)

@@ -1,9 +1,12 @@
 import requests
 
-OLLAMA_URL = "http://localhost:11434/api/generate"
-MODEL_NAME = "qwen2.5:1.5b"
-CONTEXT_WINDOW = 4096
-MAX_OUTPUT_TOKENS = 100
+from app.config import (
+    MODEL_NAME,
+    CONTEXT_WINDOW,
+    MAX_OUTPUT_TOKENS,
+    SAFETY_BUFFER,
+    OLLAMA_URL
+)
 
 
 def generate_response(prompt: str) -> str:
@@ -69,7 +72,7 @@ def generate_chat_response(messages: list) -> str:
 
     try:
         response = requests.post(
-            "http://localhost:11434/api/chat",
+            OLLAMA_URL,
             json=payload,
             timeout=(3, 120),
         )

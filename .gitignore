@@ -4,3 +4,4 @@ _pycache__
 .venv/Lib/site-packages/isympy.py
 __pycache__/*
 app/__pycache__/*
+app.zip
